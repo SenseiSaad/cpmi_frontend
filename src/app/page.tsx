@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
   BookOpen,
-  Users,
   Award,
   Building2,
   CheckCircle,
@@ -51,6 +50,15 @@ const stagger = {
   },
   viewport: { once: true, margin: "-50px" },
 };
+
+/** Organizations shown in the endless slider under the hero. */
+const PARTNER_NAMES = [
+  { short: "TxDOT", name: "Texas Department of Transportation" },
+  { short: "NCDOT", name: "North Carolina Department of Transportation" },
+  { short: "MoDOT", name: "Missouri Department of Transportation" },
+  { short: "SCTRCA", name: "South Central Texas Regional Certification Agency" },
+  { short: "NCTRCA", name: "North Central Texas Regional Certification Agency" },
+];
 
 export default function HomePage() {
   const router = useRouter();
@@ -243,7 +251,7 @@ export default function HomePage() {
                       {
                         icon: Star,
                         label: "Expert-Led Content",
-                        desc: "Authored by former USDOT, FHWA, and civil rights compliance directors.",
+                        desc: "Authored by former USDOT and certification program experts.",
                       },
                       {
                         icon: Award,
@@ -263,8 +271,7 @@ export default function HomePage() {
                     ))}
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-white/15 flex items-center justify-between text-xs text-white/75">
-                    <span>Target Delivery: Q4 2026</span>
+                  <div className="mt-8 pt-6 border-t border-white/15 flex items-center justify-end text-xs text-white/75">
                     <span className="text-secondary-400 font-semibold">Accreditation Target Q2 2027</span>
                   </div>
                 </div>
@@ -276,16 +283,21 @@ export default function HomePage() {
         {/* AGENCY TRUST TICKER / PARTNERS */}
         <section className="py-8 bg-gray-50 border-b border-gray-200/80">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <p className="text-center text-xs font-bold uppercase tracking-wider text-gray-500 mb-5">
-              Designed for Federal, State & Local Transportation Authorities
+            <p className="text-center text-xs font-bold uppercase tracking-wider text-gray-500 mb-6">
+              Trusted in certification and compliance training
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14 opacity-75 grayscale hover:grayscale-0 transition-all">
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Texas DOT (TxDOT)</span>
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Caltrans</span>
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Florida DOT (FDOT)</span>
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Federal Transit Admin (FTA)</span>
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Federal Aviation (FAA)</span>
-              <span className="font-black text-gray-700 tracking-wider text-sm sm:text-base">Michigan DOT (MDOT)</span>
+            {/* Endless slider: the list is rendered twice and the track moves by exactly one list width, so it loops without a jump. */}
+            <div className="marquee" aria-label="Organizations that rely on CPMI training">
+              <ul className="marquee-track">
+                {[0, 1].map((copy) =>
+                  PARTNER_NAMES.map((partner) => (
+                    <li key={`${copy}-${partner.short}`} className="marquee-item" aria-hidden={copy === 1 ? true : undefined}>
+                      <span className="text-sm font-black tracking-wide text-primary-800 sm:text-base">{partner.short}</span>
+                      <span className="mt-0.5 block text-[11px] font-medium text-gray-500">{partner.name}</span>
+                    </li>
+                  )),
+                )}
+              </ul>
             </div>
           </div>
         </section>
@@ -301,9 +313,9 @@ export default function HomePage() {
             >
               {[
                 { value: "11", label: "Training Modules", sub: "Complete DBE & ACDBE Scope", icon: BookOpen },
-                { value: "1,248+", label: "Certified Learners", sub: "Across 12+ State Agencies", icon: Users },
-                { value: "98.4%", label: "Pass Rate", sub: "With Rigorous Retake Control", icon: Award },
-                { value: "50+", label: "Agency Partners", sub: "DOTs & Transit Authorities", icon: Building2 },
+                { value: "90+", label: "Lessons", sub: "Reading, video and activities", icon: GraduationCap },
+                { value: "120+", label: "Exam Questions", sub: "Module quizzes and a final exam", icon: CheckCircle },
+                { value: "1", label: "Verifiable Certificate", sub: "Checked online by its number", icon: Award },
               ].map(({ value, label, sub, icon: Icon }) => (
                 <motion.div
                   key={label}
@@ -544,18 +556,21 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            {/* One photo per audience, lined up with the three cards below */}
+            {/* One illustrated banner per audience, lined up with the three cards below (no stock photos: they did not match the text) */}
             <div className="mb-8 grid gap-4 md:grid-cols-3 md:gap-8">
               {[
-                { src: "/images/building-modern.webp", alt: "Modern agency office building with a landscaped campus", label: "Agencies" },
-                { src: "/images/building-entrance.webp", alt: "Public entrance of a government office building", label: "Learners" },
-                { src: "/images/building-green.webp", alt: "Glass headquarters building with a walkway through green grounds", label: "Program leadership" },
-              ].map((photo) => (
-                <figure key={photo.src} className="relative overflow-hidden rounded-3xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.src} alt={photo.alt} width={1400} height={934} loading="lazy" decoding="async" className="h-40 w-full object-cover sm:h-48" />
-                  <figcaption className="absolute left-3 top-3 rounded-full bg-primary-950/80 px-3 py-1 text-xs font-bold uppercase tracking-wider text-secondary-400">
-                    {photo.label}
+                { Icon: Building2, label: "Agencies", caption: "Buy seats, invite staff, track progress" },
+                { Icon: GraduationCap, label: "Learners", caption: "Lessons, quizzes and your certificate" },
+                { Icon: Shield, label: "Program leadership", caption: "Build courses, report, oversee credentials" },
+              ].map(({ Icon, label, caption }) => (
+                <figure key={label} className="relative flex h-40 items-center gap-5 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-primary-800 via-primary-900 to-primary-950 px-6 sm:h-48">
+                  <div className="pointer-events-none absolute -right-8 -top-8 h-40 w-40 rounded-full bg-secondary-500/10 blur-2xl" />
+                  <span className="grid size-16 shrink-0 place-items-center rounded-2xl border border-secondary-500/30 bg-secondary-500/15 text-secondary-400 sm:size-20">
+                    <Icon size={34} aria-hidden />
+                  </span>
+                  <figcaption>
+                    <span className="block text-xs font-bold uppercase tracking-wider text-secondary-400">{label}</span>
+                    <span className="mt-1 block text-sm leading-snug text-white/80">{caption}</span>
                   </figcaption>
                 </figure>
               ))}
@@ -574,26 +589,26 @@ export default function HomePage() {
                     <Building2 size={24} />
                   </div>
                   <p className="text-xs font-bold uppercase tracking-wider text-secondary-400 mb-1">For Government Agencies</p>
-                  <h3 className="text-xl font-black text-white mb-3">Purchasing Contacts & DOTs</h3>
+                  <h3 className="text-xl font-black text-white mb-3">Purchasing Contacts & Agency Administrators</h3>
                   <p className="text-white/70 text-sm leading-relaxed mb-6">
                     Built to satisfy strict state and federal procurement requirements with complete tenant isolation.
                   </p>
                   <ul className="space-y-3 text-xs text-white/80">
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>PO-based invoicing & card payments via Stripe</span>
+                      <span>Pay by card or by purchase-order invoice, through Stripe</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Seat pool licenses with instant employee turnover reassignment</span>
+                      <span>Seat licenses you can reassign when staff change</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Bulk onboarding with 15+ staff CSV upload</span>
+                      <span>Invite many staff at once with a CSV upload</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Exportable CSV/PDF compliance reports for FHWA/FTA audits</span>
+                      <span>Progress and completion reports you can download as CSV</span>
                     </li>
                   </ul>
                 </div>
@@ -626,19 +641,19 @@ export default function HomePage() {
                   <ul className="space-y-3 text-xs text-white/90">
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>11-module self-paced progression with resume-anywhere</span>
+                      <span>11 self-paced modules; your progress is saved so you can pick up anywhere</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Server-side verified video player tracking (not client spoofable)</span>
+                      <span>Lessons that mix reading, video and activities</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Downloadable regulatory guides, templates & spreadsheets</span>
+                      <span>A quiz after each module and a final exam, with clear pass marks</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Instant official PDF certificate issuance upon exam passing</span>
+                      <span>Official PDF certificate when you complete the course, verifiable online</span>
                     </li>
                   </ul>
                 </div>
@@ -668,11 +683,11 @@ export default function HomePage() {
                   <ul className="space-y-3 text-xs text-white/80">
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Real-time cross-agency enrollment and completion telemetry</span>
+                      <span>Reports on enrollments, completions, students, revenue and subscriptions across all agencies</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Assessment question bank management & score distribution curves</span>
+                      <span>A visual course builder for lessons, video, quizzes and the final exam</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
@@ -680,7 +695,7 @@ export default function HomePage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <CheckCircle size={15} className="text-secondary-400 mt-0.5 flex-shrink-0" />
-                      <span>Automated email triggers (invites, completion, renewals)</span>
+                      <span>Automatic emails for invitations, certificates and renewal reminders</span>
                     </li>
                   </ul>
                 </div>
@@ -897,10 +912,10 @@ export default function HomePage() {
                 Government Procurement
               </span>
               <h2 className="text-3xl sm:text-4xl font-black text-primary-900 mt-4">
-                Flexible Agency Purchasing & Purchase Order (PO) Invoicing
+                Easy Purchasing for Agencies, With Purchase Order Invoicing
               </h2>
               <p className="text-gray-600 mt-3 text-base">
-                We accommodate government procurement rules. In addition to credit cards, we provide direct Stripe Invoicing for state & federal purchase orders.
+                Pay by credit card, or request an invoice and pay against a purchase order. Both are handled securely through Stripe.
               </p>
             </motion.div>
 
@@ -1099,7 +1114,7 @@ export default function HomePage() {
                   href="/login"
                   className="border-2 border-primary-950 text-primary-950 hover:bg-primary-950 hover:text-white font-bold px-7 py-4 rounded-xl transition-all duration-200 text-base inline-block"
                 >
-                  Contact Agency Procurement
+                  Contact LSP Representative
                 </Link>
               </div>
             </motion.div>
