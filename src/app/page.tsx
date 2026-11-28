@@ -71,7 +71,7 @@ export default function HomePage() {
     e.preventDefault();
     const token = verifyInput.trim();
     if (token.length < 10) {
-      setVerifyError("Enter the certificate number (like CA-2026-AB12CD34) or the full verification token.");
+      setVerifyError("Enter the certificate number (like CPMI-2026-AB12CD34) or the full verification token.");
       return;
     }
     setVerifyError("");
@@ -857,7 +857,7 @@ export default function HomePage() {
                     type="text"
                     value={verifyInput}
                     onChange={(e) => setVerifyInput(e.target.value)}
-                    placeholder="Certificate number, e.g. CA-2026-AB12CD34"
+                    placeholder="Certificate number, e.g. CPMI-2026-AB12CD34"
                     autoComplete="off"
                     spellCheck={false}
                     className="w-full pl-11 pr-4 py-3.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20"

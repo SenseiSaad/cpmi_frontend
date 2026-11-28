@@ -145,6 +145,10 @@ export interface MyCertificate {
   revokedAt: string | null;
   revocationReason: string | null;
   pdfUrl: string;
+  /** The name printed on the certificate (frozen when it was issued). */
+  learnerName: string;
+  trainingMinutes: number | null;
+  signer: { name: string; title: string; signatureUrl: string | null } | null;
 }
 
 export interface CertificateVerification {
@@ -254,7 +258,7 @@ export async function listCertificates(): Promise<MyCertificate[]> {
 }
 
 /** The number printed on a certificate, e.g. CA-2026-D3R9UJJ0. */
-export const looksLikeCertificateNumber = (value: string): boolean => /^CA-[0-9]{4}-[A-Za-z0-9]{8}$/.test(value.trim());
+export const looksLikeCertificateNumber = (value: string): boolean => /^(CPMI|CA)-[0-9]{4}-[A-Za-z0-9]{8}$/.test(value.trim());
 
 /**
  * Public certificate verification. Accepts what people actually have: the number printed on the certificate, or the

@@ -69,7 +69,7 @@ function TokenForm() {
     event.preventDefault();
     const token = value.trim();
     if (token.length < 10) {
-      setError("Enter the certificate number (like CA-2026-AB12CD34) or the full verification token from the certificate PDF.");
+      setError("Enter the certificate number (like CPMI-2026-AB12CD34) or the full verification token from the certificate PDF.");
       return;
     }
     setError(null);
@@ -101,7 +101,7 @@ function TokenForm() {
             type="text"
             value={value}
             onChange={(event) => setValue(event.target.value)}
-            placeholder="CA-2026-AB12CD34"
+            placeholder="CPMI-2026-AB12CD34"
             autoComplete="off"
             spellCheck={false}
             className={cn(
@@ -215,7 +215,7 @@ function ResultView({ text, result }: { text: string; result: CertificateVerific
           <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
             <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-600" aria-hidden />
             <p className="leading-relaxed">
-              A certificate number looks like CA-2026-AB12CD34 and is printed under "Certificate number" on the certificate. If you
+              A certificate number looks like CPMI-2026-AB12CD34 and is printed under "Certificate number" on the certificate. If you
               have the PDF you can also use the verification link printed on it. If it still does not match, the certificate may
               not have been issued by this registry.
             </p>

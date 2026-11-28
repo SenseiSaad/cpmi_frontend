@@ -18,8 +18,6 @@ npm run build
 npm start
 ```
 
-#test 
-
 Visit `http://localhost:3000`
 
 ## 🔐 Demo Credentials
@@ -294,4 +292,3 @@ Proprietary - CPMI Certification Academy
 ---
 
 **Note:** This frontend is ready for backend integration. The mock authentication layer (`src/lib/mock-auth.ts`) should be removed once real API endpoints are available.
-

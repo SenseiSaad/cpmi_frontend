@@ -14,14 +14,14 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
-import Logo from "@/components/shared/Logo";
+import { CertificateDocument } from "@/components/certificate/certificate-document";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Panel, PanelHeader } from "@/components/ui/panel";
 import { Skeleton } from "@/components/ui/states";
 import { useToast } from "@/components/ui/toast";
+import { env } from "@/config/env";
 import { useLearnerCertificates } from "@/lib/api/hooks";
 import { downloadCertificatePdf, type MyCertificate } from "@/lib/api/learner";
-import { useSession } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
 function formatDate(iso: string | null): string {
@@ -31,6 +31,8 @@ function formatDate(iso: string | null): string {
   return date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
 
+const apiUrl = (path: string): string => `${env.apiBaseUrl}${path}`;
+
 function certificateTitle(cert: MyCertificate): string {
   return cert.moduleTitle ?? cert.courseTitle ?? "Certification";
 }
@@ -39,111 +41,43 @@ function certificateKind(cert: MyCertificate): string {
   return cert.certificateType === "final" ? "Program Completion" : "Module Completion";
 }
 
-/** The official certificate canvas (Zed design) rendered with real registry data. */
-function CertificateCanvas({ cert, learnerName }: { cert: MyCertificate; learnerName: string }) {
+/** The official certificate, drawn from the registry record (same design as the issued PDF). */
+function CertificateCanvas({ cert }: { cert: MyCertificate }) {
   return (
-    <div className="certificate-print overflow-hidden rounded-3xl border border-gray-200/90 bg-white p-6 shadow-lg sm:p-12 print:border-none print:p-0 print:shadow-none">
-      {/* Elegant Double Border with Gold Inset */}
-      <div className="relative rounded-2xl border-4 border-double border-[#CFB112]/50 bg-gradient-to-br from-amber-50/20 via-white to-emerald-50/15 p-6 sm:p-10">
-        {/* Corner Ornaments */}
-        <div className="absolute left-3 top-3 h-4 w-4 border-l-2 border-t-2 border-secondary-500" aria-hidden />
-        <div className="absolute right-3 top-3 h-4 w-4 border-r-2 border-t-2 border-secondary-500" aria-hidden />
-        <div className="absolute bottom-3 left-3 h-4 w-4 border-b-2 border-l-2 border-secondary-500" aria-hidden />
-        <div className="absolute bottom-3 right-3 h-4 w-4 border-b-2 border-r-2 border-secondary-500" aria-hidden />
-
-        {/* Certificate Header */}
-        <div className="space-y-3 text-center">
-          <div className="flex justify-center">
-            <Logo size="md" />
-          </div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gray-400">
-            Certification Professionals Mastery Institute
-          </p>
-          <h2 className="pt-4 font-serif text-2xl font-black tracking-wider text-primary-950 sm:text-4xl">
-            CERTIFICATE OF COMPLETION
-          </h2>
-          <p className="text-xs italic text-gray-500">This certifies that</p>
-        </div>
-
-        {/* Recipient Name */}
-        <div className="my-6 text-center">
-          <span className="inline-block border-b-2 border-secondary-500 px-8 pb-1 font-serif text-3xl font-black text-gray-900 sm:text-4xl">
-            {learnerName}
-          </span>
-        </div>
-
-        {/* Body Citation */}
-        <div className="mx-auto max-w-xl space-y-2 text-center">
-          <p className="text-xs leading-relaxed text-gray-600 sm:text-sm">
-            has successfully completed all requirements for the
-          </p>
-          <p className="text-base font-black leading-tight text-primary-900 sm:text-lg">{certificateTitle(cert)}</p>
-          {cert.moduleTitle && cert.courseTitle && cert.moduleTitle !== cert.courseTitle ? (
-            <p className="text-xs font-bold text-gray-500">{certificateKind(cert)} · {cert.courseTitle}</p>
-          ) : (
-            <p className="text-xs font-bold text-gray-500">{certificateKind(cert)}</p>
-          )}
-        </div>
-
-        {/* Details & Signature Footer with Gold Seal */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-6 border-t border-gray-200/80 pt-8 sm:flex-row">
-          {/* Left Metadata */}
-          <div className="space-y-1.5 text-left text-xs text-gray-600">
-            <p>
-              <span className="block text-[10px] font-bold uppercase text-gray-400">Certificate Number:</span>
-              <span className="font-mono font-bold text-primary-900">{cert.certificateNumber}</span>
-            </p>
-            <p>
-              <span className="block text-[10px] font-bold uppercase text-gray-400">Issue Date:</span>
-              <span className="font-semibold text-gray-800">{formatDate(cert.issuedAt)}</span>
-            </p>
-            <p>
-              <span className="block text-[10px] font-bold uppercase text-gray-400">Expiry Date:</span>
-              <span className="font-semibold text-gray-800">{formatDate(cert.expiresAt)}</span>
-            </p>
-          </div>
-
-          {/* Center Gold Seal (Embossed CPMI Monogram) */}
-          <div className="flex flex-col items-center" aria-hidden>
-            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-tr from-[#b09208] via-[#CFB112] to-[#f4eb8a] p-1 shadow-md">
-              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-dashed border-[#8c710a] bg-[#CFB112] text-primary-950 shadow-inner">
-                <Award size={20} className="text-primary-950" />
-                <span className="mt-0.5 text-[10px] font-black uppercase tracking-widest">CPMI</span>
-                <span className="text-[7px] font-bold uppercase tracking-wider opacity-80">SEAL</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Signature */}
-          <div className="space-y-1 text-left">
-            <div className="pb-1 font-serif text-xl font-bold italic text-primary-900">Certification Academy</div>
-            <div className="h-px w-40 bg-gray-300" />
-            <p className="text-[10px] font-bold uppercase text-gray-500">Authorized Signing Authority</p>
-            <p className="text-[9px] text-gray-400">Certification Professionals Mastery Institute</p>
-          </div>
-        </div>
-
-        {cert.status === "revoked" ? (
-          <div className="mt-8 rounded-xl bg-bad-bg px-4 py-3 text-xs font-medium text-bad">
-            This certificate was revoked on {formatDate(cert.revokedAt)}
-            {cert.revocationReason ? `: ${cert.revocationReason}` : ""}.
-          </div>
-        ) : null}
+    <div className="certificate-print">
+      <div className="certificate-stage overflow-hidden rounded-2xl shadow-lg ring-1 ring-black/5 print:rounded-none print:shadow-none print:ring-0">
+        <CertificateDocument
+          data={{
+            learnerName: cert.learnerName,
+            title: certificateTitle(cert),
+            certificateNumber: cert.certificateNumber,
+            issuedAt: cert.issuedAt,
+            trainingMinutes: cert.trainingMinutes,
+            signer: cert.signer
+              ? { name: cert.signer.name, title: cert.signer.title, signatureUrl: cert.signer.signatureUrl ? apiUrl(cert.signer.signatureUrl) : null }
+              : null,
+            verifyHref: `/verify?number=${encodeURIComponent(cert.certificateNumber)}`,
+          }}
+        />
       </div>
+      {cert.status === "revoked" ? (
+        <div className="mt-4 rounded-xl bg-bad-bg px-4 py-3 text-xs font-medium text-bad no-print">
+          This certificate was revoked on {formatDate(cert.revokedAt)}
+          {cert.revocationReason ? `: ${cert.revocationReason}` : ""}.
+        </div>
+      ) : null}
     </div>
   );
 }
 
 export default function CertificatesPage() {
   const certificates = useLearnerCertificates();
-  const { user } = useSession();
   const toast = useToast();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
 
   const list = certificates.data ?? [];
   const selected = list.find((cert) => cert.uuid === selectedId) ?? list[0] ?? null;
-  const learnerName = user ? `${user.firstName} ${user.lastName}` : "Certificate Holder";
 
   async function download(cert: MyCertificate) {
     setDownloading(cert.uuid);
@@ -208,7 +142,7 @@ export default function CertificatesPage() {
         <div className="grid items-start gap-8 lg:grid-cols-12">
           {/* LEFT: THE OFFICIAL CERTIFICATE CANVAS (Zed Screen 6) */}
           <div className="lg:col-span-9">
-            <CertificateCanvas cert={selected} learnerName={learnerName} />
+            <CertificateCanvas cert={selected} />
           </div>
 
           {/* RIGHT: ACTION CONTROLS (Zed Screen 6) */}
